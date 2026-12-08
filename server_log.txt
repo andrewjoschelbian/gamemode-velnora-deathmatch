@@ -123,3 +123,138 @@ v0.3.7-R2, (C)2005-2015 SA-MP Team
 [10:02:27]  Velnora Deathmatch (0.1.0-dev)
 [10:02:27] =================================
 [10:02:27] Number of vehicle models: 0
+
+----------
+Loaded log file: "server_log.txt".
+----------
+
+SA-MP Dedicated Server
+----------------------
+v0.3.7-R2, (C)2005-2015 SA-MP Team
+
+[10:04:57] filterscripts = ""  (string)
+[10:04:57] 
+[10:04:57] Server Plugins
+[10:04:57] --------------
+[10:04:57]  Loading plugin: crashdetect
+[10:04:57]   CrashDetect plugin 4.21
+[10:04:57]   Loaded.
+[10:04:57]  Loading plugin: mysql
+[10:04:57]  >> plugin.mysql: R41-4 successfully loaded.
+[10:04:57]   Loaded.
+[10:04:57]  Loading plugin: streamer
+[10:04:57] 
+
+*** Streamer Plugin v2.9.6 by Incognito loaded ***
+
+[10:04:57]   Loaded.
+[10:04:57]  Loading plugin: sscanf
+[10:04:57] 
+[10:04:57]  ===============================
+[10:04:57] 
+[10:04:57]       sscanf plugin loaded.     
+[10:04:57] 
+[10:04:57]          Version: 2.13.8
+[10:04:57] 
+[10:04:57]    (c) 2022 Alex "Y_Less" Cole  
+[10:04:57] 
+[10:04:57]  ===============================
+[10:04:57] 
+[10:04:57]   Loaded.
+[10:04:57]  Loading plugin: samp_bcrypt
+[10:04:57] [SampBcrypt] [info]: Version: 0.4.2
+[10:04:57]   Loaded.
+[10:04:57]  Loaded 5 plugins.
+
+[10:04:57] 
+[10:04:57] Filterscripts
+[10:04:57] ---------------
+[10:04:57]   Loaded 0 filterscripts.
+
+[10:04:57]  
+[10:04:57]  
+[10:04:57]          ==============================================================
+[10:04:57]          |                                                            |
+[10:04:57]          |                                                            |
+[10:04:57]          |    YYYYYYY       YYYYYYY    SSSSSSSSSSSSSSS  IIIIIIIIII    |
+[10:04:57]          |    Y:::::Y       Y:::::Y  SS:::::::::::::::S I::::::::I    |
+[10:04:57]          |    Y:::::Y       Y:::::Y S:::::SSSSSS::::::S I::::::::I    |
+[10:04:57]          |    Y::::::Y     Y::::::Y S:::::S     SSSSSSS II::::::II    |
+[10:04:57]          |    YYY:::::Y   Y:::::YYY S:::::S               I::::I      |
+[10:04:57]          |       Y:::::Y Y:::::Y    S:::::S               I::::I      |
+[10:04:57]          |        Y:::::Y:::::Y      S::::SSSS            I::::I      |
+[10:04:57]          |         Y:::::::::Y        SS::::::SSSSS       I::::I      |
+[10:04:57]          |          Y:::::::Y           SSS::::::::SS     I::::I      |
+[10:04:57]          |           Y:::::Y               SSSSSS::::S    I::::I      |
+[10:04:57]          |           Y:::::Y                    S:::::S   I::::I      |
+[10:04:57]          |           Y:::::Y                    S:::::S   I::::I      |
+[10:04:57]          |           Y:::::Y        SSSSSSS     S:::::S II::::::II    |
+[10:04:57]          |        YYYY:::::YYYY     S::::::SSSSSS:::::S I::::::::I    |
+[10:04:57]          |        Y:::::::::::Y     S:::::::::::::::SS  I::::::::I    |
+[10:04:57]          |        YYYYYYYYYYYYY      SSSSSSSSSSSSSSS    IIIIIIIIII    |
+[10:04:57]          |                                                            |
+[10:04:57]          |                                                            |
+[10:04:57]          |                      (c) 2021 MPL v1.1                     |
+[10:04:57]          |            Alex "Y_Less" Cole and contributors.            |
+[10:04:57]          |                                                            |
+[10:04:57]          |                                                            |
+[10:04:57]          ==============================================================
+[10:04:57]  
+[10:04:57]  
+[10:04:57]  ========================================== 
+[10:04:57]  |                                        | 
+[10:04:57]  |   Generating code, this may take a     | 
+[10:04:57]  |  little bit of time.  Note that this   | 
+[10:04:57]  |  code generation works best with the   | 
+[10:04:57]  |     JIT plugin, which you are not      | 
+[10:04:57]  |     currently using.  Get it here:     | 
+[10:04:57]  |                                        | 
+[10:04:57]  |       https://git.io/jit-plugin        | 
+[10:04:57]  |                                        | 
+[10:04:57]  |             Please wait...             | 
+[10:04:57]  |                                        | 
+[10:04:57]  |             Done in 43ms!              | 
+[10:04:57]  |                                        | 
+[10:04:57]  ========================================== 
+[10:04:57]   Filterscript '../scriptfiles/callbackfix.amx' loaded.
+[10:04:57] *** YSI Info: Script ID: 1
+[10:04:57]  |                                        | 
+[10:04:57]  | Server:      0.3.7-R2 (W)              | 
+[10:04:57]  | Started:     08 Dec 2026 - 10:04:57    | 
+[10:04:57]  |                                        | 
+[10:04:57]  | Compiler:    3.10.10 (Windows)         | 
+[10:04:57]  | Includes:    0.3.7                     | 
+[10:04:57]  | Codepage:    <none>                    | 
+[10:04:57]  | Built:       08 Dec 2026 - 10:02:22    | 
+[10:04:57]  |                                        | 
+[10:04:57]  | YSI:         v05.10.0006               | 
+[10:04:57]  | Master:      1                         | 
+[10:04:57]  |                                        | 
+[10:04:57]  | JIT:         <none>                    | 
+[10:04:57]  | Crashdetect: <found>                   | 
+[10:04:57]  |                                        | 
+[10:04:57]  ========================================== 
+[10:04:57]  |                                        | 
+[10:04:57]  | Unable to check the latest YSI version | 
+[10:04:57]  | - please watch the forums and github:  | 
+[10:04:57]  |                                        | 
+[10:04:57]  |          https://git.io/5.x            | 
+[10:04:57]  |                                        | 
+[10:04:57]  ========================================== 
+[10:04:57]  
+[10:04:57] [debug] Long callback execution detected (hang or performance issue)
+[10:04:57] [debug] AMX backtrace:
+[10:04:57] [debug] #0 00007cbc in AMX_GetEntryPrefix (E_AMX_TABLE:table=0, idx=197, &buffer=@02876464 0, pattern=1598650688) at c:\Users\Administrator\Downloads\antigravity\gamemode\pawno\include\YSI_Coding\y_hooks\..\..\YSI_Core\y_core\y_amx_impl.inc:1170
+[10:04:57] [debug] #1 00007d5c in AMX_GetPointerPrefix (E_AMX_TABLE:table=0, idx=0, &buffer=@02876484 0, pattern=1598650688) at c:\Users\Administrator\Downloads\antigravity\gamemode\pawno\include\YSI_Coding\y_hooks\..\..\YSI_Core\y_core\y_amx_impl.inc:2016
+[10:04:57] [debug] #2 0000c6ec in ScriptInit_PreInitFuncs_ () at c:\Users\Administrator\Downloads\antigravity\gamemode\pawno\include\YSI_Coding\y_hooks\..\..\YSI_Core\y_core\y_core_entry.inc:558
+[10:04:57] [debug] #3 00004a94 in public SSCANF_OnGameModeInit ()  at c:\Users\Administrator\Downloads\antigravity\gamemode\pawno\include\YSI_Coding\y_hooks\..\..\YSI_Core\y_core\y_scriptinit_impl.inc:1867
+[10:04:57] [debug] #4 00001a88 in ?? () at c:\Users\Administrator\Downloads\antigravity\gamemode\pawno\include\sscanf2.inc:1066
+[10:04:57]  
+[10:04:57] [MySQL] Connected to 127.0.0.1/velnora_dm as velnora_user.
+[10:04:57] =================================
+[10:04:57]  Velnora Deathmatch (0.1.0-dev)
+[10:04:57] =================================
+[10:04:57] Number of vehicle models: 0
+[10:05:43] [connection] incoming connection: 127.0.0.1:59172 id: 0
+[10:05:43] [join] andrewjs has joined the server (0:127.0.0.1)
+[10:06:49] [part] andrewjs has left the server (0:1)
