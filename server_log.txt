@@ -1,0 +1,125 @@
+
+----------
+Loaded log file: "server_log.txt".
+----------
+
+SA-MP Dedicated Server
+----------------------
+v0.3.7-R2, (C)2005-2015 SA-MP Team
+
+[10:02:26] filterscripts = ""  (string)
+[10:02:26] 
+[10:02:26] Server Plugins
+[10:02:26] --------------
+[10:02:26]  Loading plugin: crashdetect
+[10:02:26]   CrashDetect plugin 4.21
+[10:02:26]   Loaded.
+[10:02:26]  Loading plugin: mysql
+[10:02:26]  >> plugin.mysql: R41-4 successfully loaded.
+[10:02:26]   Loaded.
+[10:02:26]  Loading plugin: streamer
+[10:02:26] 
+
+*** Streamer Plugin v2.9.6 by Incognito loaded ***
+
+[10:02:26]   Loaded.
+[10:02:26]  Loading plugin: sscanf
+[10:02:26] 
+[10:02:26]  ===============================
+[10:02:26] 
+[10:02:26]       sscanf plugin loaded.     
+[10:02:26] 
+[10:02:26]          Version: 2.13.8
+[10:02:26] 
+[10:02:26]    (c) 2022 Alex "Y_Less" Cole  
+[10:02:26] 
+[10:02:26]  ===============================
+[10:02:26] 
+[10:02:26]   Loaded.
+[10:02:26]  Loading plugin: samp_bcrypt
+[10:02:26] [SampBcrypt] [info]: Version: 0.4.2
+[10:02:26]   Loaded.
+[10:02:26]  Loaded 5 plugins.
+
+[10:02:26] 
+[10:02:26] Filterscripts
+[10:02:26] ---------------
+[10:02:26]   Loaded 0 filterscripts.
+
+[10:02:27]  
+[10:02:27]  
+[10:02:27]          ==============================================================
+[10:02:27]          |                                                            |
+[10:02:27]          |                                                            |
+[10:02:27]          |    YYYYYYY       YYYYYYY    SSSSSSSSSSSSSSS  IIIIIIIIII    |
+[10:02:27]          |    Y:::::Y       Y:::::Y  SS:::::::::::::::S I::::::::I    |
+[10:02:27]          |    Y:::::Y       Y:::::Y S:::::SSSSSS::::::S I::::::::I    |
+[10:02:27]          |    Y::::::Y     Y::::::Y S:::::S     SSSSSSS II::::::II    |
+[10:02:27]          |    YYY:::::Y   Y:::::YYY S:::::S               I::::I      |
+[10:02:27]          |       Y:::::Y Y:::::Y    S:::::S               I::::I      |
+[10:02:27]          |        Y:::::Y:::::Y      S::::SSSS            I::::I      |
+[10:02:27]          |         Y:::::::::Y        SS::::::SSSSS       I::::I      |
+[10:02:27]          |          Y:::::::Y           SSS::::::::SS     I::::I      |
+[10:02:27]          |           Y:::::Y               SSSSSS::::S    I::::I      |
+[10:02:27]          |           Y:::::Y                    S:::::S   I::::I      |
+[10:02:27]          |           Y:::::Y                    S:::::S   I::::I      |
+[10:02:27]          |           Y:::::Y        SSSSSSS     S:::::S II::::::II    |
+[10:02:27]          |        YYYY:::::YYYY     S::::::SSSSSS:::::S I::::::::I    |
+[10:02:27]          |        Y:::::::::::Y     S:::::::::::::::SS  I::::::::I    |
+[10:02:27]          |        YYYYYYYYYYYYY      SSSSSSSSSSSSSSS    IIIIIIIIII    |
+[10:02:27]          |                                                            |
+[10:02:27]          |                                                            |
+[10:02:27]          |                      (c) 2021 MPL v1.1                     |
+[10:02:27]          |            Alex "Y_Less" Cole and contributors.            |
+[10:02:27]          |                                                            |
+[10:02:27]          |                                                            |
+[10:02:27]          ==============================================================
+[10:02:27]  
+[10:02:27]  
+[10:02:27]  ========================================== 
+[10:02:27]  |                                        | 
+[10:02:27]  |   Generating code, this may take a     | 
+[10:02:27]  |  little bit of time.  Note that this   | 
+[10:02:27]  |  code generation works best with the   | 
+[10:02:27]  |     JIT plugin, which you are not      | 
+[10:02:27]  |     currently using.  Get it here:     | 
+[10:02:27]  |                                        | 
+[10:02:27]  |       https://git.io/jit-plugin        | 
+[10:02:27]  |                                        | 
+[10:02:27]  |             Please wait...             | 
+[10:02:27]  |                                        | 
+[10:02:27]  |             Done in 46ms!              | 
+[10:02:27]  |                                        | 
+[10:02:27]  ========================================== 
+[10:02:27]   Filterscript '../scriptfiles/callbackfix.amx' loaded.
+[10:02:27] *** YSI Info: Script ID: 1
+[10:02:27]  |                                        | 
+[10:02:27]  | Server:      0.3.7-R2 (W)              | 
+[10:02:27]  | Started:     08 Dec 2026 - 10:02:27    | 
+[10:02:27]  |                                        | 
+[10:02:27]  | Compiler:    3.10.10 (Windows)         | 
+[10:02:27]  | Includes:    0.3.7                     | 
+[10:02:27]  | Codepage:    <none>                    | 
+[10:02:27]  | Built:       08 Dec 2026 - 10:02:22    | 
+[10:02:27]  |                                        | 
+[10:02:27]  | YSI:         v05.10.0006               | 
+[10:02:27]  | Master:      1                         | 
+[10:02:27]  |                                        | 
+[10:02:27]  | JIT:         <none>                    | 
+[10:02:27]  | Crashdetect: <found>                   | 
+[10:02:27]  |                                        | 
+[10:02:27]  ========================================== 
+[10:02:27]  |                                        | 
+[10:02:27]  | Unable to check the latest YSI version | 
+[10:02:27]  | - please watch the forums and github:  | 
+[10:02:27]  |                                        | 
+[10:02:27]  |          https://git.io/5.x            | 
+[10:02:27]  |                                        | 
+[10:02:27]  ========================================== 
+[10:02:27]  
+[10:02:27]  
+[10:02:27] [MySQL] Connected to 127.0.0.1/velnora_dm as velnora_user.
+[10:02:27] =================================
+[10:02:27]  Velnora Deathmatch (0.1.0-dev)
+[10:02:27] =================================
+[10:02:27] Number of vehicle models: 0
