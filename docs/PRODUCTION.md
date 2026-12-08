@@ -6,8 +6,8 @@ Panduan pengecekan akhir sebelum membuka server **Velnora Deathmatch** ke jaring
 
 - **User MySQL Terbatas (`velnora_user`):**
   - Jangan gunakan `root` tanpa password di lingkungan publik.
-  - Server menggunakan akun khusus `velnora_user` yang hanya memiliki hak `SELECT, INSERT, UPDATE, DELETE` pada database `velnora_dm.*` (dikonfigurasi di `modules/database/database.pwn`).
-  - Setiap perubahan pada `modules/database/database.pwn` wajib diikuti compile ulang `gamemodes/velnora.pwn` (**F5** di Pawno).
+  - Server menggunakan akun khusus `velnora_user` yang hanya memiliki hak `SELECT, INSERT, UPDATE, DELETE` pada database `velnora_dm.*` (dikonfigurasi di `scriptfiles/mysql.ini`).
+  - Perubahan kredensial di `scriptfiles/mysql.ini` cukup diikuti restart `samp-server.exe` tanpa perlu compile ulang `gamemodes/velnora.amx`.
 - **Password RCON (`server.cfg`):**
   - `rcon_password` sudah diganti dari placeholder awal ke token acak. Ubah sesuai kebutuhan melalui `server.cfg`.
   - Untuk keperluan rilis publik yang tidak memakai RCON jarak jauh, Anda dapat menambahkan `rcon 0` di `server.cfg`.

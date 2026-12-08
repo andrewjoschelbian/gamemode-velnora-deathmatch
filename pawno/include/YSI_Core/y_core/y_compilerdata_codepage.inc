@@ -39,7 +39,7 @@
  *   compile to a single character.
  * </remarks>
  */
-static stock const __COMPILER_CODEPAGE_TEST_0[] = \__COMPILER_UNPACK"AÒ";
+static stock const __COMPILER_CODEPAGE_TEST_0[] = \__COMPILER_UNPACK"Aï¿½";
 
 /**
  * <library>y_compilerdata</library>
@@ -50,7 +50,7 @@ static stock const __COMPILER_CODEPAGE_TEST_0[] = \__COMPILER_UNPACK"AÒ";
  * </remarks>
  */
 #if sizeof (__COMPILER_CODEPAGE_TEST_0) == 2
-	const __COMPILER_CODEPAGE_TEST_1 = 'AÒ';
+	const __COMPILER_CODEPAGE_TEST_1 = 'Aï¿½';
 
 	#if __COMPILER_CODEPAGE_TEST_1 == 7842
 		#define __COMPILER_CODEPAGE (1258)
@@ -96,7 +96,7 @@ static stock const __COMPILER_CODEPAGE_TEST_0[] = \__COMPILER_UNPACK"AÒ";
  *   required.
  * </remarks>
  */
-const __COMPILER_CODEPAGE_TEST_2 = 'ÿ'; // '\255'
+const __COMPILER_CODEPAGE_TEST_2 = 'ï¿½'; // '\255'
 
 #if __COMPILER_CODEPAGE_TEST_2 == 1103
 	#define __COMPILER_CODEPAGE (1251)
@@ -151,7 +151,7 @@ const __COMPILER_CODEPAGE_TEST_2 = 'ÿ'; // '\255'
  * </remarks>
  */
 #if __COMPILER_CODEPAGE_TEST_2 == 160
-	const __COMPILER_CODEPAGE_TEST_3 = '˜'; // '\152'
+	const __COMPILER_CODEPAGE_TEST_3 = 'ï¿½'; // '\152'
 
 	#if __COMPILER_CODEPAGE_TEST_3 == 9488
 		#define __COMPILER_CODEPAGE (708)
@@ -220,7 +220,7 @@ const __COMPILER_CODEPAGE_TEST_2 = 'ÿ'; // '\255'
  * </remarks>
  */
 #if __COMPILER_CODEPAGE_TEST_2 == 160
-	const __COMPILER_CODEPAGE_TEST_4 = 'Ð'; // '\208'
+	const __COMPILER_CODEPAGE_TEST_4 = 'ï¿½'; // '\208'
 
 	#if __COMPILER_CODEPAGE_TEST_4 == 261
 		#define __COMPILER_CODEPAGE (775)
@@ -254,7 +254,7 @@ const __COMPILER_CODEPAGE_TEST_2 = 'ÿ'; // '\255'
  * </remarks>
  */
 #if __COMPILER_CODEPAGE_TEST_2 == 160
-	const __COMPILER_CODEPAGE_TEST_5 = 'Ï'; // '\207'
+	const __COMPILER_CODEPAGE_TEST_5 = 'ï¿½'; // '\207'
 
 	#if __COMPILER_CODEPAGE_TEST_5 == 8364
 		#define __COMPILER_CODEPAGE (872)
@@ -283,7 +283,7 @@ const __COMPILER_CODEPAGE_TEST_2 = 'ÿ'; // '\255'
  * </remarks>
  */
 #if __COMPILER_CODEPAGE_TEST_2 == 729
-	const __COMPILER_CODEPAGE_TEST_6 = 'þ'; // '\254'
+	const __COMPILER_CODEPAGE_TEST_6 = 'ï¿½'; // '\254'
 
 	#if __COMPILER_CODEPAGE_TEST_6 == 355
 		#define __COMPILER_CODEPAGE (1250)
@@ -313,7 +313,7 @@ const __COMPILER_CODEPAGE_TEST_2 = 'ÿ'; // '\255'
  *   anything (i.e. it remains the same).
  * </remarks>
  */
-const __COMPILER_CODEPAGE_TEST_7 = '€'; // '\128'
+const __COMPILER_CODEPAGE_TEST_7 = 'ï¿½'; // '\128'
 
 /**
  * <library>y_compilerdata</library>
@@ -322,7 +322,7 @@ const __COMPILER_CODEPAGE_TEST_7 = '€'; // '\128'
  * </remarks>
  */
 #if __COMPILER_CODEPAGE_TEST_7 == 8364
-	const __COMPILER_CODEPAGE_TEST_8 = 'Ž'; // '\142'
+	const __COMPILER_CODEPAGE_TEST_8 = 'ï¿½'; // '\142'
 
 	#if __COMPILER_CODEPAGE_TEST_8 == 381
 		#define __COMPILER_CODEPAGE (1252)
@@ -339,7 +339,7 @@ const __COMPILER_CODEPAGE_TEST_7 = '€'; // '\128'
  * </remarks>
  */
 #if __COMPILER_CODEPAGE_TEST_7 == 8364
-	const __COMPILER_CODEPAGE_TEST_9 = 'Ð'; // '\208'
+	const __COMPILER_CODEPAGE_TEST_9 = 'ï¿½'; // '\208'
 
 	#if __COMPILER_CODEPAGE_TEST_9 == 286
 		#define __COMPILER_CODEPAGE (1254)

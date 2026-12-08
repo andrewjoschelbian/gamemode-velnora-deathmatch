@@ -76,8 +76,13 @@
 #define DUEL_ROUND_PREP_MS          2000
 #define DUEL_WIN_CASH_BONUS         500
 #define MAX_DUEL_MODES              3
-#define MAX_SHOP_ITEMS              4
-#define COSMETIC_ATTACH_SLOT        0
+#define MAX_SHOP_ITEMS              8
+#define COSMETIC_SLOT_HEAD          0
+#define COSMETIC_SLOT_FACE          1
+#define COSMETIC_SLOT_EYES          2
+#define COSMETIC_SLOT_BACK          3
+#define MAX_COSMETIC_SLOTS          4
+#define COSMETIC_PACK_FLAG          4096
 
 // Phase 4: Admin, Moderation & Anti-Cheat Settings
 #define ADMIN_NONE                  0

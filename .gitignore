@@ -1,0 +1,5 @@
+# Local secrets & runtime artifacts
+scriptfiles/mysql.ini
+gamemodes/*.amx
+logs/
+server_log.txt

@@ -243,6 +243,16 @@ static Arena_ShowMenu(playerid)
     return 1;
 }
 
+forward Arena_OpenMenu(playerid);
+public Arena_OpenMenu(playerid)
+{
+    if (!Player_IsLoggedIn(playerid))
+    {
+        return 0;
+    }
+    return Arena_ShowMenu(playerid);
+}
+
 static Arena_ShowLoadoutMenu(playerid)
 {
     new body[320];

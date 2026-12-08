@@ -75,22 +75,22 @@ Optional plugins:
 {
 	new
 		dst[32];
-	Puny_Encode(dst, "bücher");
+	Puny_Encode(dst, "bï¿½cher");
 	Debug_Print1("TEST__ y_punycode_1: dst = %s", dst);
 	ASSERT_SAME(dst, "bcher-kva");
-	Puny_Encode(dst, "büücher");
+	Puny_Encode(dst, "bï¿½ï¿½cher");
 	Debug_Print1("TEST__ y_punycode_1: dst = %s", dst);
 	ASSERT_SAME(dst, "bcher-kvaa");
-	Puny_Encode(dst, "bücüher");
+	Puny_Encode(dst, "bï¿½cï¿½her");
 	Debug_Print1("TEST__ y_punycode_1: dst = %s", dst);
 	ASSERT_SAME(dst, "bcher-kvab");
-	Puny_Encode(dst, "bücherü");
+	Puny_Encode(dst, "bï¿½cherï¿½");
 	Debug_Print1("TEST__ y_punycode_1: dst = %s", dst);
 	ASSERT_SAME(dst, "bcher-kvae");
-	Puny_Encode(dst, "ýbücher");
+	Puny_Encode(dst, "ï¿½bï¿½cher");
 	Debug_Print1("TEST__ y_punycode_1: dst = %s", dst);
 	ASSERT_SAME(dst, "bcher-kvaf");
-	Puny_Encode(dst, "übücher");
+	Puny_Encode(dst, "ï¿½bï¿½cher");
 	Debug_Print1("TEST__ y_punycode_1: dst = %s", dst);
 	ASSERT_SAME(dst, "bcher-jvab");
 }
@@ -100,22 +100,22 @@ Optional plugins:
 	new
 		dst[32],
 		hash = 0;
-	Puny_EncodeHash(dst, "bücher", hash);
+	Puny_EncodeHash(dst, "bï¿½cher", hash);
 	Debug_Print1("TEST__ y_punycode_2: dst = %s", dst);
 	ASSERT_SAME(dst, "bcher-kva");
-	Puny_EncodeHash(dst, "büCHer", hash);
+	Puny_EncodeHash(dst, "bï¿½CHer", hash);
 	Debug_Print1("TEST__ y_punycode_2: dst = %s", dst);
 	ASSERT_SAME(dst, "bcher-kva");
-	Puny_EncodeHash(dst, "BücHeR", hash);
+	Puny_EncodeHash(dst, "Bï¿½cHeR", hash);
 	Debug_Print1("TEST__ y_punycode_2: dst = %s", dst);
 	ASSERT_SAME(dst, "bcher-kva");
-	Puny_EncodeHash(dst, "bücHER", hash);
+	Puny_EncodeHash(dst, "bï¿½cHER", hash);
 	Debug_Print1("TEST__ y_punycode_2: dst = %s", dst);
 	ASSERT_SAME(dst, "bcher-kva");
-	Puny_EncodeHash(dst, "bÜcher", hash);
+	Puny_EncodeHash(dst, "bï¿½cher", hash);
 	Debug_Print1("TEST__ y_punycode_2: dst = %s", dst);
 	ASSERT_SAME(dst, "bcher-kva");
-	Puny_EncodeHash(dst, "bÜcher", hash, 32, '@');
+	Puny_EncodeHash(dst, "bï¿½cher", hash, 32, '@');
 	Debug_Print1("TEST__ y_punycode_2: dst = %s", dst);
 	ASSERT_SAME(dst, "bcher@kva");
 }

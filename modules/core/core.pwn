@@ -69,7 +69,6 @@ hook OnPlayerSpawn(playerid)
 
 hook OnPlayerText(playerid, text[])
 {
-    #pragma unused text
     if (!Player_IsLoggedIn(playerid))
     {
         Util_SendError(playerid, "Silakan login terlebih dahulu sebelum menggunakan chat.");
@@ -79,12 +78,50 @@ hook OnPlayerText(playerid, text[])
     if (g_PlayerData[playerid][pMuteUntil] > gettime())
     {
         new rem = g_PlayerData[playerid][pMuteUntil] - gettime();
-        new msg[96];
-        format(msg, sizeof(msg), "Anda sedang di-mute (%d detik tersisa).", rem);
-        Util_SendError(playerid, msg);
+        new muteMsg[96];
+        format(muteMsg, sizeof(muteMsg), "Anda sedang di-mute (%d detik tersisa).", rem);
+        Util_SendError(playerid, muteMsg);
         return ~0;
     }
-    return 1;
+
+    new name[MAX_PLAYER_NAME];
+    new clanPrefix[24];
+    new adminPrefix[20];
+    new chatMsg[144];
+
+    Util_GetName(playerid, name, sizeof(name));
+
+    if (IsPlayerAdmin(playerid) || g_PlayerData[playerid][pAdminLevel] > ADMIN_NONE)
+    {
+        format(adminPrefix, sizeof(adminPrefix), HEX_WARNING "[Admin] ");
+    }
+    else
+    {
+        adminPrefix[0] = EOS;
+    }
+
+    if (g_PlayerData[playerid][pClanId] > 0 && g_PlayerData[playerid][pClanTag][0] != EOS)
+    {
+        format(clanPrefix, sizeof(clanPrefix), HEX_SUCCESS "[%s] ", g_PlayerData[playerid][pClanTag]);
+    }
+    else
+    {
+        clanPrefix[0] = EOS;
+    }
+
+    format(
+        chatMsg,
+        sizeof(chatMsg),
+        HEX_INFO "[Lv.%d] %s%s" HEX_PRIMARY "%s " HEX_INFO "(%d): " HEX_WHITE "%s",
+        g_PlayerData[playerid][pLevel],
+        adminPrefix,
+        clanPrefix,
+        name,
+        playerid,
+        text
+    );
+    SendClientMessageToAll(COLOR_WHITE, chatMsg);
+    return ~0;
 }
 
 public e_COMMAND_ERRORS:OnPlayerCommandReceived(playerid, cmdtext[], e_COMMAND_ERRORS:success)

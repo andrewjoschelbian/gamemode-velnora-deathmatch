@@ -1,5 +1,5 @@
 /*
- * Velnora Deathmatch - Progression, Cosmetic Shop & Leaderboard Module
+ * Velnora Deathmatch - Progression, Multi-Slot Cosmetic Shop & Leaderboard Module
  */
 
 #if defined _VELNORA_MODULE_PROGRESSION
@@ -12,6 +12,9 @@
 enum E_SHOP_ITEM
 {
     sName[32],
+    sCategory[16],
+    sSlot,
+    sSlotOrder,
     sPrice,
     sModelId,
     sBoneId,
@@ -27,15 +30,71 @@ enum E_SHOP_ITEM
 };
 
 static const g_ShopItems[MAX_SHOP_ITEMS][E_SHOP_ITEM] = {
-    { "Bandana Merah",    500,  18911, 2, 0.08, 0.03, 0.00, 0.0, 90.0, 90.0, 1.0, 1.0, 1.0 },
-    { "Topi Hitam",       1000, 18965, 2, 0.13, 0.02, 0.00, 0.0, 0.0,  0.0,  1.0, 1.0, 1.0 },
-    { "Kacamata Aviator", 1500, 19006, 2, 0.08, 0.05, 0.00, 90.0, 0.0, 90.0, 1.0, 1.0, 1.0 },
-    { "Tas Taktikal",     2500, 19559, 1, -0.05, -0.10, 0.00, 0.0, 90.0, 0.0, 0.9, 0.9, 0.9 }
+    { "Bandana Merah",    "Masker",   COSMETIC_SLOT_FACE, 1, 500,  18911, 2,  0.08,  0.03, 0.00,  0.0, 90.0, 90.0, 1.00, 1.00, 1.00 },
+    { "Topi Hitam",       "Topi",     COSMETIC_SLOT_HEAD, 1, 1000, 18965, 2,  0.13,  0.02, 0.00,  0.0,  0.0,  0.0, 1.00, 1.00, 1.00 },
+    { "Kacamata Aviator", "Kacamata", COSMETIC_SLOT_EYES, 1, 1500, 19006, 2,  0.08,  0.05, 0.00, 90.0,  0.0, 90.0, 1.00, 1.00, 1.00 },
+    { "Tas Taktikal",     "Punggung", COSMETIC_SLOT_BACK, 1, 2500, 19559, 1, -0.05, -0.10, 0.00,  0.0, 90.0,  0.0, 0.90, 0.90, 0.90 },
+    { "Helm Taktikal",    "Topi",     COSMETIC_SLOT_HEAD, 2, 2200, 19141, 2,  0.11,  0.01, 0.00,  0.0,  0.0,  0.0, 1.05, 1.05, 1.05 },
+    { "Bandana Hitam",    "Masker",   COSMETIC_SLOT_FACE, 2, 900,  18914, 2,  0.08,  0.03, 0.00,  0.0, 90.0, 90.0, 1.00, 1.00, 1.00 },
+    { "Kacamata Hitam",   "Kacamata", COSMETIC_SLOT_EYES, 2, 1600, 19014, 2,  0.08,  0.05, 0.00, 90.0,  0.0, 90.0, 1.00, 1.00, 1.00 },
+    { "Rompi Taktikal",   "Punggung", COSMETIC_SLOT_BACK, 2, 3000, 19142, 1,  0.05,  0.02, 0.00,  0.0,  0.0,  0.0, 1.05, 1.05, 1.05 }
 };
 
 stock Progression_GetRequiredXP(level)
 {
-    return (level < 1) ? XP_PER_LEVEL_STEP : (level * XP_PER_LEVEL_STEP);
+    return Player_GetRequiredXP(level);
+}
+
+static Progression_NormalizeEquipped(playerid)
+{
+    new val = g_PlayerData[playerid][pEquippedCosmetic];
+    if (val > 0 && (val & COSMETIC_PACK_FLAG) == 0)
+    {
+        new legacyIndex = val - 1;
+        if (legacyIndex >= 0 && legacyIndex < MAX_SHOP_ITEMS)
+        {
+            new slot = g_ShopItems[legacyIndex][sSlot];
+            new order = g_ShopItems[legacyIndex][sSlotOrder];
+            g_PlayerData[playerid][pEquippedCosmetic] = COSMETIC_PACK_FLAG | ((order & 0x7) << (slot * 3));
+        }
+        else
+        {
+            g_PlayerData[playerid][pEquippedCosmetic] = 0;
+        }
+    }
+    return 1;
+}
+
+static Progression_GetSlotSelection(playerid, slot)
+{
+    if (slot < 0 || slot >= MAX_COSMETIC_SLOTS)
+    {
+        return 0;
+    }
+    Progression_NormalizeEquipped(playerid);
+    return (g_PlayerData[playerid][pEquippedCosmetic] >> (slot * 3)) & 0x7;
+}
+
+static Progression_SetSlotSelection(playerid, slot, orderVal)
+{
+    if (slot < 0 || slot >= MAX_COSMETIC_SLOTS)
+    {
+        return 0;
+    }
+    Progression_NormalizeEquipped(playerid);
+
+    new packed = g_PlayerData[playerid][pEquippedCosmetic] & ~(0x7 << (slot * 3));
+    packed |= ((orderVal & 0x7) << (slot * 3));
+
+    if ((packed & 0x0FFF) == 0)
+    {
+        g_PlayerData[playerid][pEquippedCosmetic] = 0;
+    }
+    else
+    {
+        g_PlayerData[playerid][pEquippedCosmetic] = packed | COSMETIC_PACK_FLAG;
+    }
+    return 1;
 }
 
 stock Progression_GiveXP(playerid, amount)
@@ -53,7 +112,7 @@ stock Progression_GiveXP(playerid, amount)
         g_PlayerData[playerid][pXP] -= Progression_GetRequiredXP(g_PlayerData[playerid][pLevel]);
         g_PlayerData[playerid][pLevel]++;
         g_PlayerData[playerid][pCash] += LEVEL_UP_CASH_BONUS;
-        GivePlayerMoney(playerid, LEVEL_UP_CASH_BONUS);
+        Player_SyncCash(playerid);
         leveledUp = true;
     }
 
@@ -80,62 +139,77 @@ stock Progression_ApplyCosmetic(playerid)
         return 0;
     }
 
-    if (IsPlayerAttachedObjectSlotUsed(playerid, COSMETIC_ATTACH_SLOT))
-    {
-        RemovePlayerAttachedObject(playerid, COSMETIC_ATTACH_SLOT);
-    }
+    Progression_NormalizeEquipped(playerid);
 
-    new itemIndex = g_PlayerData[playerid][pEquippedCosmetic] - 1;
-    if (itemIndex < 0 || itemIndex >= MAX_SHOP_ITEMS)
+    for (new slot = 0; slot < MAX_COSMETIC_SLOTS; slot++)
     {
-        return 0;
-    }
+        if (IsPlayerAttachedObjectSlotUsed(playerid, slot))
+        {
+            RemovePlayerAttachedObject(playerid, slot);
+        }
 
-    SetPlayerAttachedObject(
-        playerid,
-        COSMETIC_ATTACH_SLOT,
-        g_ShopItems[itemIndex][sModelId],
-        g_ShopItems[itemIndex][sBoneId],
-        g_ShopItems[itemIndex][sOffX],
-        g_ShopItems[itemIndex][sOffY],
-        g_ShopItems[itemIndex][sOffZ],
-        g_ShopItems[itemIndex][sRotX],
-        g_ShopItems[itemIndex][sRotY],
-        g_ShopItems[itemIndex][sRotZ],
-        g_ShopItems[itemIndex][sScaleX],
-        g_ShopItems[itemIndex][sScaleY],
-        g_ShopItems[itemIndex][sScaleZ]
-    );
+        new selOrder = Progression_GetSlotSelection(playerid, slot);
+        if (selOrder <= 0)
+        {
+            continue;
+        }
+
+        for (new i = 0; i < MAX_SHOP_ITEMS; i++)
+        {
+            if (g_ShopItems[i][sSlot] == slot && g_ShopItems[i][sSlotOrder] == selOrder)
+            {
+                SetPlayerAttachedObject(
+                    playerid,
+                    slot,
+                    g_ShopItems[i][sModelId],
+                    g_ShopItems[i][sBoneId],
+                    g_ShopItems[i][sOffX],
+                    g_ShopItems[i][sOffY],
+                    g_ShopItems[i][sOffZ],
+                    g_ShopItems[i][sRotX],
+                    g_ShopItems[i][sRotY],
+                    g_ShopItems[i][sRotZ],
+                    g_ShopItems[i][sScaleX],
+                    g_ShopItems[i][sScaleY],
+                    g_ShopItems[i][sScaleZ]
+                );
+                break;
+            }
+        }
+    }
     return 1;
 }
 
 static Progression_ShowShopMenu(playerid)
 {
-    new body[512];
+    Progression_NormalizeEquipped(playerid);
+
+    new body[768];
     new line[96];
 
-    format(body, sizeof(body), "Item Kosmetik\tHarga / Status\n");
+    format(body, sizeof(body), "Slot\tItem Kosmetik\tHarga / Status\n");
     for (new i = 0; i < MAX_SHOP_ITEMS; i++)
     {
         new bool:owned = ((g_PlayerData[playerid][pUnlockedCosmetics] & (1 << i)) != 0);
-        new bool:equipped = (g_PlayerData[playerid][pEquippedCosmetic] == (i + 1));
+        new bool:equipped = (Progression_GetSlotSelection(playerid, g_ShopItems[i][sSlot]) == g_ShopItems[i][sSlotOrder]);
 
         if (equipped)
         {
-            format(line, sizeof(line), "%s\t" HEX_SUCCESS "[Terpasang]\n", g_ShopItems[i][sName]);
+            format(line, sizeof(line), "[%s]\t%s\t" HEX_SUCCESS "[Terpasang]\n", g_ShopItems[i][sCategory], g_ShopItems[i][sName]);
         }
         else if (owned)
         {
-            format(line, sizeof(line), "%s\t" HEX_PRIMARY "[Dimiliki]\n", g_ShopItems[i][sName]);
+            format(line, sizeof(line), "[%s]\t%s\t" HEX_PRIMARY "[Dimiliki]\n", g_ShopItems[i][sCategory], g_ShopItems[i][sName]);
         }
         else
         {
-            format(line, sizeof(line), "%s\t" HEX_WARNING "$%d\n", g_ShopItems[i][sName], g_ShopItems[i][sPrice]);
+            format(line, sizeof(line), "[%s]\t%s\t" HEX_WARNING "$%d\n", g_ShopItems[i][sCategory], g_ShopItems[i][sName], g_ShopItems[i][sPrice]);
         }
         strcat(body, line);
     }
 
-    Util_ShowDialog(playerid, DIALOG_SHOP_MENU, DIALOG_STYLE_TABLIST_HEADERS, "Cosmetic Shop - Velnora DM", body, "Pilih", "Tutup");
+    strcat(body, "Semua\t" HEX_ERROR "Lepas Semua Kosmetik\t" HEX_INFO "[Reset]\n");
+    Util_ShowDialog(playerid, DIALOG_SHOP_MENU, DIALOG_STYLE_TABLIST_HEADERS, "Cosmetic Shop (Multi-Slot) - Velnora DM", body, "Pilih", "Tutup");
     return 1;
 }
 
@@ -151,6 +225,26 @@ static Progression_ShowTopMenu(playerid)
         "Tutup"
     );
     return 1;
+}
+
+forward Progression_OpenShop(playerid);
+public Progression_OpenShop(playerid)
+{
+    if (!Player_IsLoggedIn(playerid))
+    {
+        return 0;
+    }
+    return Progression_ShowShopMenu(playerid);
+}
+
+forward Progression_OpenTop(playerid);
+public Progression_OpenTop(playerid)
+{
+    if (!Player_IsLoggedIn(playerid))
+    {
+        return 0;
+    }
+    return Progression_ShowTopMenu(playerid);
 }
 
 forward OnLeaderboardLoaded(playerid, category);
@@ -221,7 +315,7 @@ hook OnPlayerSpawn(playerid)
 
 hook OnPlayerDeath(playerid, killerid, reason)
 {
-    #pragma unused playerid, reason
+    #pragma unused reason
     if (killerid != INVALID_PLAYER_ID && killerid != playerid && Player_IsLoggedIn(killerid))
     {
         if (Player_GetSessionState(killerid) == SESSION_STATE_ARENA && !Player_WasLastKillFarm(killerid))
@@ -242,13 +336,24 @@ hook OnDialogResponse(playerid, dialogid, response, listitem, inputtext[])
     #pragma unused inputtext
     if (dialogid == DIALOG_SHOP_MENU)
     {
-        if (!response || listitem < 0 || listitem >= MAX_SHOP_ITEMS)
+        if (!response || listitem < 0 || listitem > MAX_SHOP_ITEMS)
         {
+            return ~1;
+        }
+
+        if (listitem == MAX_SHOP_ITEMS)
+        {
+            g_PlayerData[playerid][pEquippedCosmetic] = 0;
+            Progression_ApplyCosmetic(playerid);
+            Player_SaveData(playerid, false);
+            Util_SendInfo(playerid, "Semua kosmetik telah dilepas.");
             return ~1;
         }
 
         new bit = (1 << listitem);
         new bool:owned = ((g_PlayerData[playerid][pUnlockedCosmetics] & bit) != 0);
+        new slot = g_ShopItems[listitem][sSlot];
+        new order = g_ShopItems[listitem][sSlotOrder];
 
         if (!owned)
         {
@@ -262,31 +367,34 @@ hook OnDialogResponse(playerid, dialogid, response, listitem, inputtext[])
             }
 
             g_PlayerData[playerid][pCash] -= price;
-            GivePlayerMoney(playerid, -price);
+            Player_SyncCash(playerid);
             g_PlayerData[playerid][pUnlockedCosmetics] |= bit;
-            g_PlayerData[playerid][pEquippedCosmetic] = listitem + 1;
+            Progression_SetSlotSelection(playerid, slot, order);
             Progression_ApplyCosmetic(playerid);
             Player_SaveData(playerid, false);
 
-            new msg[96];
-            format(msg, sizeof(msg), "Berhasil membeli dan memasang %s ($%d).", g_ShopItems[listitem][sName], price);
+            new msg[112];
+            format(msg, sizeof(msg), "Berhasil membeli dan memasang [%s] %s ($%d).", g_ShopItems[listitem][sCategory], g_ShopItems[listitem][sName], price);
             Util_SendSuccess(playerid, msg);
         }
         else
         {
-            if (g_PlayerData[playerid][pEquippedCosmetic] == (listitem + 1))
+            if (Progression_GetSlotSelection(playerid, slot) == order)
             {
-                g_PlayerData[playerid][pEquippedCosmetic] = 0;
-                Progression_ApplyCosmetic(playerid);
-                Util_SendInfo(playerid, "Kosmetik dilepas.");
-            }
-            else
-            {
-                g_PlayerData[playerid][pEquippedCosmetic] = listitem + 1;
+                Progression_SetSlotSelection(playerid, slot, 0);
                 Progression_ApplyCosmetic(playerid);
 
                 new msg[96];
-                format(msg, sizeof(msg), "Kosmetik %s dipasang.", g_ShopItems[listitem][sName]);
+                format(msg, sizeof(msg), "Kosmetik [%s] %s dilepas.", g_ShopItems[listitem][sCategory], g_ShopItems[listitem][sName]);
+                Util_SendInfo(playerid, msg);
+            }
+            else
+            {
+                Progression_SetSlotSelection(playerid, slot, order);
+                Progression_ApplyCosmetic(playerid);
+
+                new msg[96];
+                format(msg, sizeof(msg), "Kosmetik [%s] %s dipasang.", g_ShopItems[listitem][sCategory], g_ShopItems[listitem][sName]);
                 Util_SendSuccess(playerid, msg);
             }
             Player_SaveData(playerid, false);
@@ -331,7 +439,7 @@ YCMD:shop(playerid, params[], help)
     #pragma unused params
     if (help)
     {
-        Util_SendUsage(playerid, "/shop - Membuka toko kosmetik karakter.");
+        Util_SendUsage(playerid, "/shop - Membuka toko kosmetik multi-slot karakter.");
         return 1;
     }
 

@@ -1,0 +1,7 @@
+# Velnora Deathmatch - MySQL Configuration Example
+# Copy this file to scriptfiles/mysql.ini and fill in your local/production database credentials.
+hostname = 127.0.0.1
+username = velnora_user
+password = CHANGE_THIS_PASSWORD
+database = velnora_dm
+port = 3306

@@ -9,8 +9,6 @@
 
 #include <YSI_Coding\y_hooks>
 
-static g_ClanName[MAX_PLAYERS][32];
-static g_ClanTag[MAX_PLAYERS][10];
 static g_ClanInviteId[MAX_PLAYERS];
 static g_ClanInviteTag[MAX_PLAYERS][10];
 static g_ClanInviteName[MAX_PLAYERS][32];
@@ -19,8 +17,8 @@ static g_PendingClanTag[MAX_PLAYERS][10];
 
 static Clan_ResetPlayer(playerid)
 {
-    g_ClanName[playerid][0] = EOS;
-    g_ClanTag[playerid][0] = EOS;
+    g_PlayerData[playerid][pClanName][0] = EOS;
+    g_PlayerData[playerid][pClanTag][0] = EOS;
     g_ClanInviteId[playerid] = 0;
     g_ClanInviteTag[playerid][0] = EOS;
     g_ClanInviteName[playerid][0] = EOS;
@@ -29,16 +27,26 @@ static Clan_ResetPlayer(playerid)
     return 1;
 }
 
-static Clan_GetRankName(rank, dest[], len = sizeof(dest))
+static bool:Clan_IsValidInput(const text[], bool:tagOnly)
 {
-    switch (rank)
+    new len = strlen(text);
+    for (new i = 0; i < len; i++)
     {
-        case CLAN_RANK_LEADER: format(dest, len, "Leader");
-        case CLAN_RANK_OFFICER: format(dest, len, "Officer");
-        case CLAN_RANK_MEMBER: format(dest, len, "Member");
-        default: format(dest, len, "None");
+        new ch = text[i];
+        if (ch == '{' || ch == '}' || ch < ' ' || ch > '~')
+        {
+            return false;
+        }
+        if (tagOnly)
+        {
+            new bool:isAlphaNum = ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || ch == '_' || ch == '-');
+            if (!isAlphaNum)
+            {
+                return false;
+            }
+        }
     }
-    return 1;
+    return true;
 }
 
 forward OnClanMetadataLoaded(playerid, clanId);
@@ -51,8 +59,8 @@ public OnClanMetadataLoaded(playerid, clanId)
 
     if (cache_num_rows() > 0)
     {
-        cache_get_value_name(0, "name", g_ClanName[playerid], 32);
-        cache_get_value_name(0, "tag", g_ClanTag[playerid], 10);
+        cache_get_value_name(0, "name", g_PlayerData[playerid][pClanName], 32);
+        cache_get_value_name(0, "tag", g_PlayerData[playerid][pClanTag], 10);
     }
     else
     {
@@ -63,10 +71,10 @@ public OnClanMetadataLoaded(playerid, clanId)
     return 1;
 }
 
-forward OnClanCreated(playerid, const tag[], const name[]);
-public OnClanCreated(playerid, const tag[], const name[])
+forward OnClanCreated(playerid, accountId, const tag[], const name[]);
+public OnClanCreated(playerid, accountId, const tag[], const name[])
 {
-    if (!IsPlayerConnected(playerid) || !Player_IsLoggedIn(playerid))
+    if (!IsPlayerConnected(playerid) || !Player_IsLoggedIn(playerid) || g_PlayerData[playerid][pAccountId] != accountId)
     {
         return 1;
     }
@@ -75,15 +83,15 @@ public OnClanCreated(playerid, const tag[], const name[])
     if (insertId <= 0)
     {
         g_PlayerData[playerid][pCash] += CLAN_CREATE_COST;
-        GivePlayerMoney(playerid, CLAN_CREATE_COST);
+        Player_SyncCash(playerid);
         Util_SendError(playerid, "Gagal membuat clan. Nama atau Tag mungkin sudah digunakan.");
         return 1;
     }
 
     g_PlayerData[playerid][pClanId] = insertId;
     g_PlayerData[playerid][pClanRank] = CLAN_RANK_LEADER;
-    format(g_ClanTag[playerid], 10, "%s", tag);
-    format(g_ClanName[playerid], 32, "%s", name);
+    format(g_PlayerData[playerid][pClanTag], 10, "%s", tag);
+    format(g_PlayerData[playerid][pClanName], 32, "%s", name);
     Player_SaveData(playerid, false);
 
     new msg[128];
@@ -94,7 +102,7 @@ public OnClanCreated(playerid, const tag[], const name[])
 
 static Clan_EnsureLoaded(playerid)
 {
-    if (g_PlayerData[playerid][pClanId] > 0 && g_ClanTag[playerid][0] == EOS && DB_IsConnected())
+    if (g_PlayerData[playerid][pClanId] > 0 && g_PlayerData[playerid][pClanTag][0] == EOS && DB_IsConnected())
     {
         new query[160];
         mysql_format(
@@ -123,6 +131,12 @@ static Clan_StartCreate(playerid, const tag[], const cname[])
         return 0;
     }
 
+    if (!Clan_IsValidInput(tag, true) || !Clan_IsValidInput(cname, false))
+    {
+        Util_SendError(playerid, "Tag hanya boleh huruf/angka/_/- dan nama clan tidak boleh memakai simbol '{' atau '}'.");
+        return 0;
+    }
+
     if (g_PlayerData[playerid][pCash] < CLAN_CREATE_COST)
     {
         new err[96];
@@ -138,7 +152,7 @@ static Clan_StartCreate(playerid, const tag[], const cname[])
     }
 
     g_PlayerData[playerid][pCash] -= CLAN_CREATE_COST;
-    GivePlayerMoney(playerid, -CLAN_CREATE_COST);
+    Player_SyncCash(playerid);
 
     new query[256];
     mysql_format(
@@ -150,7 +164,7 @@ static Clan_StartCreate(playerid, const tag[], const cname[])
         tag,
         g_PlayerData[playerid][pAccountId]
     );
-    mysql_tquery(DB_GetHandle(), query, "OnClanCreated", "iss", playerid, tag, cname);
+    mysql_tquery(DB_GetHandle(), query, "OnClanCreated", "iiss", playerid, g_PlayerData[playerid][pAccountId], tag, cname);
     return 1;
 }
 
@@ -175,12 +189,12 @@ static Clan_SendInvite(playerid, targetid)
     }
 
     g_ClanInviteId[targetid] = g_PlayerData[playerid][pClanId];
-    format(g_ClanInviteTag[targetid], 10, "%s", g_ClanTag[playerid]);
-    format(g_ClanInviteName[targetid], 32, "%s", g_ClanName[playerid]);
+    format(g_ClanInviteTag[targetid], 10, "%s", g_PlayerData[playerid][pClanTag]);
+    format(g_ClanInviteName[targetid], 32, "%s", g_PlayerData[playerid][pClanName]);
     g_ClanInviteExpire[targetid] = gettime() + 60;
 
     new msg[128];
-    format(msg, sizeof(msg), "Anda diundang bergabung ke Clan [%s] %s. Buka /clan lalu pilih Terima Undangan (60 detik).", g_ClanTag[playerid], g_ClanName[playerid]);
+    format(msg, sizeof(msg), "Anda diundang bergabung ke Clan [%s] %s. Buka /clan lalu pilih Terima Undangan (60 detik).", g_PlayerData[playerid][pClanTag], g_PlayerData[playerid][pClanName]);
     Util_SendInfo(targetid, msg);
     Util_SendSuccess(playerid, "Undangan clan telah dikirim.");
     return 1;
@@ -203,13 +217,13 @@ static Clan_AcceptInvite(playerid)
 
     g_PlayerData[playerid][pClanId] = g_ClanInviteId[playerid];
     g_PlayerData[playerid][pClanRank] = CLAN_RANK_MEMBER;
-    format(g_ClanTag[playerid], 10, "%s", g_ClanInviteTag[playerid]);
-    format(g_ClanName[playerid], 32, "%s", g_ClanInviteName[playerid]);
+    format(g_PlayerData[playerid][pClanTag], 10, "%s", g_ClanInviteTag[playerid]);
+    format(g_PlayerData[playerid][pClanName], 32, "%s", g_ClanInviteName[playerid]);
     g_ClanInviteId[playerid] = 0;
     Player_SaveData(playerid, false);
 
     new msg[96];
-    format(msg, sizeof(msg), "Selamat bergabung di Clan [%s] %s!", g_ClanTag[playerid], g_ClanName[playerid]);
+    format(msg, sizeof(msg), "Selamat bergabung di Clan [%s] %s!", g_PlayerData[playerid][pClanTag], g_PlayerData[playerid][pClanName]);
     Util_SendSuccess(playerid, msg);
     return 1;
 }
@@ -312,15 +326,15 @@ static Clan_ShowInfoDialog(playerid)
     new mRank[16];
     new onlineCount = 0;
 
-    Clan_GetRankName(g_PlayerData[playerid][pClanRank], rankName, sizeof(rankName));
+    Player_GetClanRankName(g_PlayerData[playerid][pClanRank], rankName, sizeof(rankName));
     format(
         body,
         sizeof(body),
         HEX_PRIMARY "Clan: " HEX_WHITE "[%s] %s\n" \
         HEX_PRIMARY "Rank Anda: " HEX_WARNING "%s\n\n" \
         HEX_PRIMARY "Anggota Online:\n" HEX_WHITE,
-        g_ClanTag[playerid],
-        g_ClanName[playerid],
+        g_PlayerData[playerid][pClanTag],
+        g_PlayerData[playerid][pClanName],
         rankName
     );
 
@@ -329,7 +343,7 @@ static Clan_ShowInfoDialog(playerid)
         if (Player_IsLoggedIn(i) && g_PlayerData[i][pClanId] == g_PlayerData[playerid][pClanId])
         {
             Util_GetName(i, mName, sizeof(mName));
-            Clan_GetRankName(g_PlayerData[i][pClanRank], mRank, sizeof(mRank));
+            Player_GetClanRankName(g_PlayerData[i][pClanRank], mRank, sizeof(mRank));
             format(memberLine, sizeof(memberLine), "- %s (ID %d) [%s]\n", mName, i, mRank);
             if (strlen(body) + strlen(memberLine) < sizeof(body) - 1)
             {
@@ -373,7 +387,7 @@ static Clan_ShowMainMenu(playerid)
     else
     {
         new title[64];
-        format(title, sizeof(title), "Clan [%s] %s", g_ClanTag[playerid], g_ClanName[playerid]);
+        format(title, sizeof(title), "Clan [%s] %s", g_PlayerData[playerid][pClanTag], g_PlayerData[playerid][pClanName]);
         format(
             body,
             sizeof(body),
@@ -641,7 +655,7 @@ YCMD:c(playerid, params[], help)
     new name[MAX_PLAYER_NAME];
     new msg[144];
     Util_GetName(playerid, name, sizeof(name));
-    format(msg, sizeof(msg), HEX_SUCCESS "[Clan %s] " HEX_WHITE "%s: %s", g_ClanTag[playerid], name, params);
+    format(msg, sizeof(msg), HEX_SUCCESS "[Clan %s] " HEX_WHITE "%s: %s", g_PlayerData[playerid][pClanTag], name, params);
 
     foreach (new i : Player)
     {

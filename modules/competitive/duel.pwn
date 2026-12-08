@@ -172,7 +172,7 @@ static Duel_FinishMatch(winnerid, loserid, bool:byForfeit)
         g_PlayerData[winnerid][pElo] += eloDelta;
         g_PlayerData[winnerid][pDuelWins]++;
         g_PlayerData[winnerid][pCash] += DUEL_WIN_CASH_BONUS;
-        GivePlayerMoney(winnerid, DUEL_WIN_CASH_BONUS);
+        Player_SyncCash(winnerid);
 
         g_PlayerData[loserid][pElo] -= eloDelta;
         if (g_PlayerData[loserid][pElo] < 100)

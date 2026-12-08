@@ -1,5 +1,5 @@
 /*
- * Velnora Deathmatch - Lobby Safe Zone & Hub Module
+ * Velnora Deathmatch - Lobby Safe Zone & Interactive Hub Module
  */
 
 #if defined _VELNORA_MODULE_LOBBY
@@ -8,6 +8,28 @@
 #define _VELNORA_MODULE_LOBBY
 
 #include <YSI_Coding\y_hooks>
+
+#define MAX_LOBBY_STATIONS  4
+
+enum E_LOBBY_STATION
+{
+    lsPickupModel,
+    Float:lsX,
+    Float:lsY,
+    Float:lsZ,
+    lsCallback[32],
+    lsLabel[96]
+};
+
+static const g_LobbyStations[MAX_LOBBY_STATIONS][E_LOBBY_STATION] = {
+    { 1314, 1475.5, -1766.5, 18.7958, "Arena_OpenMenu",     "{38BDF8}ARENA DEATHMATCH\n{FFFFFF}Tekan {22C55E}Y {FFFFFF}atau {22C55E}/arena" },
+    { 1314, 1486.5, -1766.5, 18.7958, "TDM_JoinFromLobby",  "{EF4444}TEAM DEATHMATCH\n{FFFFFF}Tekan {22C55E}Y {FFFFFF}atau {22C55E}/tdm" },
+    { 1275, 1475.5, -1775.5, 18.7958, "Progression_OpenShop", "{F59E0B}TOKO KOSMETIK\n{FFFFFF}Tekan {22C55E}Y {FFFFFF}atau {22C55E}/shop" },
+    { 1239, 1486.5, -1775.5, 18.7958, "Progression_OpenTop",  "{22C55E}LEADERBOARD TOP 10\n{FFFFFF}Tekan {22C55E}Y {FFFFFF}atau {22C55E}/top" }
+};
+
+static g_LobbyPickupIds[MAX_LOBBY_STATIONS] = { INVALID_STREAMER_ID, ... };
+static g_LastPickupHintTick[MAX_PLAYERS];
 
 stock Lobby_Enter(playerid)
 {
@@ -21,14 +43,14 @@ stock Lobby_Enter(playerid)
     Player_ClearWeapons(playerid);
     SpawnPlayer(playerid);
 
-    Util_SendInfo(playerid, "Anda berada di Lobby (Safe Zone). Ketik /arena untuk masuk ke pertempuran atau /loadout untuk pilih senjata.");
+    Util_SendInfo(playerid, "Anda berada di Lobby (Safe Zone). Gunakan ikon sekitar (tekan Y) atau /arena, /tdm, /shop, /help.");
     return 1;
 }
 
 hook OnGameModeInit()
 {
     CreateDynamic3DTextLabel(
-        "{38BDF8}VELNORA DEATHMATCH LOBBY\n{FFFFFF}Safe Zone Aktif\n\n{22C55E}/arena {FFFFFF}- Pilih Arena DM\n{22C55E}/loadout {FFFFFF}- Pilih Senjata\n{22C55E}/stats {FFFFFF}- Statistik | {22C55E}/skin {FFFFFF}- Ganti Skin",
+        "{38BDF8}VELNORA DEATHMATCH LOBBY\n{FFFFFF}Safe Zone Aktif\n\n{22C55E}Tekan Y {FFFFFF}di ikon sekitar atau ketik:\n{22C55E}/arena {FFFFFF}| {22C55E}/tdm {FFFFFF}| {22C55E}/shop {FFFFFF}| {22C55E}/help",
         COLOR_WHITE,
         DEFAULT_SPAWN_X,
         DEFAULT_SPAWN_Y,
@@ -40,6 +62,87 @@ hook OnGameModeInit()
         LOBBY_WORLD_ID,
         0
     );
+
+    for (new i = 0; i < MAX_LOBBY_STATIONS; i++)
+    {
+        g_LobbyPickupIds[i] = CreateDynamicPickup(
+            g_LobbyStations[i][lsPickupModel],
+            1,
+            g_LobbyStations[i][lsX],
+            g_LobbyStations[i][lsY],
+            g_LobbyStations[i][lsZ],
+            LOBBY_WORLD_ID,
+            0
+        );
+
+        CreateDynamic3DTextLabel(
+            g_LobbyStations[i][lsLabel],
+            COLOR_WHITE,
+            g_LobbyStations[i][lsX],
+            g_LobbyStations[i][lsY],
+            g_LobbyStations[i][lsZ] + 0.75,
+            20.0,
+            INVALID_PLAYER_ID,
+            INVALID_VEHICLE_ID,
+            0,
+            LOBBY_WORLD_ID,
+            0
+        );
+    }
+    return 1;
+}
+
+hook OnPlayerConnect(playerid)
+{
+    g_LastPickupHintTick[playerid] = 0;
+    return 1;
+}
+
+hook OnPlayerPickUpDynamicPickup(playerid, pickupid)
+{
+    if (!Player_IsLoggedIn(playerid) || Player_GetSessionState(playerid) != SESSION_STATE_LOBBY)
+    {
+        return 1;
+    }
+
+    new nowTick = GetTickCount();
+    if ((nowTick - g_LastPickupHintTick[playerid]) < 2500)
+    {
+        return 1;
+    }
+
+    for (new i = 0; i < MAX_LOBBY_STATIONS; i++)
+    {
+        if (pickupid == g_LobbyPickupIds[i])
+        {
+            g_LastPickupHintTick[playerid] = nowTick;
+            GameTextForPlayer(playerid, "~y~Tekan ~g~Y ~y~untuk membuka menu", 1500, 3);
+            break;
+        }
+    }
+    return 1;
+}
+
+hook OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
+{
+    if (!Player_IsLoggedIn(playerid) || Player_GetSessionState(playerid) != SESSION_STATE_LOBBY)
+    {
+        return 1;
+    }
+
+    if ((newkeys & KEY_YES) && !(oldkeys & KEY_YES))
+    {
+        for (new i = 0; i < MAX_LOBBY_STATIONS; i++)
+        {
+            if (IsPlayerInRangeOfPoint(playerid, 2.8, g_LobbyStations[i][lsX], g_LobbyStations[i][lsY], g_LobbyStations[i][lsZ]))
+            {
+                new cbName[32];
+                format(cbName, sizeof(cbName), "%s", g_LobbyStations[i][lsCallback]);
+                CallLocalFunction(cbName, "i", playerid);
+                break;
+            }
+        }
+    }
     return 1;
 }
 

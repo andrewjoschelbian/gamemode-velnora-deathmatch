@@ -88,7 +88,7 @@ static TDM_FinishRound(winningTeam)
             if (winningTeam != 0 && g_TDMTeam[i] == winningTeam)
             {
                 g_PlayerData[i][pCash] += TDM_WIN_CASH_BONUS;
-                GivePlayerMoney(i, TDM_WIN_CASH_BONUS);
+                Player_SyncCash(i);
                 Progression_GiveXP(i, TDM_WIN_XP_BONUS);
             }
             TDM_SpawnFighter(i);
@@ -182,7 +182,7 @@ hook OnPlayerDeath(playerid, killerid, reason)
 
             Progression_GiveXP(killerid, XP_PER_KILL);
             g_PlayerData[killerid][pCash] += KILL_REWARD_CASH;
-            GivePlayerMoney(killerid, KILL_REWARD_CASH);
+            Player_SyncCash(killerid);
 
             if (g_TDMScoreRed >= TDM_SCORE_LIMIT)
             {
@@ -197,13 +197,12 @@ hook OnPlayerDeath(playerid, killerid, reason)
     return 1;
 }
 
-YCMD:tdm(playerid, params[], help)
+forward TDM_JoinFromLobby(playerid);
+public TDM_JoinFromLobby(playerid)
 {
-    #pragma unused params
-    if (help)
+    if (!Player_IsLoggedIn(playerid))
     {
-        Util_SendUsage(playerid, "/tdm - Bergabung ke mode Team Deathmatch (Merah vs Biru).");
-        return 1;
+        return 0;
     }
 
     if (Player_GetSessionState(playerid) == SESSION_STATE_TDM)
@@ -217,13 +216,13 @@ YCMD:tdm(playerid, params[], help)
     if (Player_GetSessionState(playerid) == SESSION_STATE_DUEL)
     {
         Util_SendError(playerid, "Selesaikan duel atau ketik /leaveduel sebelum masuk TDM.");
-        return 1;
+        return 0;
     }
 
     if (Player_GetSessionState(playerid) == SESSION_STATE_SPECTATE)
     {
         Util_SendError(playerid, "Keluar dari mode spectate (/spec off) terlebih dahulu.");
-        return 1;
+        return 0;
     }
 
     new redCount = TDM_CountTeam(TDM_TEAM_RED);
@@ -243,5 +242,18 @@ YCMD:tdm(playerid, params[], help)
         g_TDMScoreBlue
     );
     Util_SendSuccess(playerid, msg);
+    return 1;
+}
+
+YCMD:tdm(playerid, params[], help)
+{
+    #pragma unused params
+    if (help)
+    {
+        Util_SendUsage(playerid, "/tdm - Bergabung ke mode Team Deathmatch (Merah vs Biru).");
+        return 1;
+    }
+
+    TDM_JoinFromLobby(playerid);
     return 1;
 }

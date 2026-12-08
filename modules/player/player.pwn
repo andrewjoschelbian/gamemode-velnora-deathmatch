@@ -36,6 +36,8 @@ enum E_PLAYER_DATA
     pMuteUntil,
     pClanId,
     pClanRank,
+    pClanTag[10],
+    pClanName[32],
     pLastHitBy,
     pLastHitBodypart,
     pLastHitTick
@@ -76,6 +78,8 @@ stock Player_ResetData(playerid)
     g_PlayerData[playerid][pMuteUntil] = 0;
     g_PlayerData[playerid][pClanId] = 0;
     g_PlayerData[playerid][pClanRank] = CLAN_RANK_NONE;
+    g_PlayerData[playerid][pClanTag][0] = EOS;
+    g_PlayerData[playerid][pClanName][0] = EOS;
     g_PlayerData[playerid][pLastHitBy] = INVALID_PLAYER_ID;
     g_PlayerData[playerid][pLastHitBodypart] = 0;
     g_PlayerData[playerid][pLastHitTick] = 0;
@@ -179,6 +183,80 @@ stock Player_GetTotalPlaytime(playerid)
         }
     }
     return total;
+}
+
+stock Player_GetRequiredXP(level)
+{
+    return (level < 1) ? XP_PER_LEVEL_STEP : (level * XP_PER_LEVEL_STEP);
+}
+
+stock Player_GetEloRank(elo, dest[], len = sizeof(dest))
+{
+    if (elo >= 1750)
+    {
+        format(dest, len, "Velnora Master");
+    }
+    else if (elo >= 1500)
+    {
+        format(dest, len, "Diamond");
+    }
+    else if (elo >= 1300)
+    {
+        format(dest, len, "Platinum");
+    }
+    else if (elo >= 1100)
+    {
+        format(dest, len, "Gold");
+    }
+    else if (elo >= 900)
+    {
+        format(dest, len, "Silver");
+    }
+    else
+    {
+        format(dest, len, "Bronze");
+    }
+    return 1;
+}
+
+stock Player_GetClanRankName(rank, dest[], len = sizeof(dest))
+{
+    switch (rank)
+    {
+        case CLAN_RANK_LEADER: format(dest, len, "Leader");
+        case CLAN_RANK_OFFICER: format(dest, len, "Officer");
+        case CLAN_RANK_MEMBER: format(dest, len, "Member");
+        default: format(dest, len, "None");
+    }
+    return 1;
+}
+
+stock Player_SyncCash(playerid)
+{
+    if (!IsPlayerConnected(playerid))
+    {
+        return 0;
+    }
+    ResetPlayerMoney(playerid);
+    GivePlayerMoney(playerid, g_PlayerData[playerid][pCash]);
+    return 1;
+}
+
+stock Player_ApplyWeaponSkills(playerid)
+{
+    if (!IsPlayerConnected(playerid))
+    {
+        return 0;
+    }
+    SetPlayerSkillLevel(playerid, WEAPONSKILL_PISTOL_SILENCED, 999);
+    SetPlayerSkillLevel(playerid, WEAPONSKILL_DESERT_EAGLE, 999);
+    SetPlayerSkillLevel(playerid, WEAPONSKILL_SHOTGUN, 999);
+    SetPlayerSkillLevel(playerid, WEAPONSKILL_SPAS12_SHOTGUN, 999);
+    SetPlayerSkillLevel(playerid, WEAPONSKILL_MP5, 999);
+    SetPlayerSkillLevel(playerid, WEAPONSKILL_AK47, 999);
+    SetPlayerSkillLevel(playerid, WEAPONSKILL_M4, 999);
+    SetPlayerSkillLevel(playerid, WEAPONSKILL_SNIPERRIFLE, 999);
+    return 1;
 }
 
 stock Player_SaveData(playerid, bool:updateLastLogin = false)
@@ -309,6 +387,7 @@ task Player_AutoSaveTask[AUTO_SAVE_INTERVAL_MS]()
     {
         if (Player_IsLoggedIn(i))
         {
+            Player_SyncCash(i);
             Player_SaveData(i, false);
         }
     }
@@ -318,6 +397,16 @@ hook OnPlayerConnect(playerid)
 {
     Player_ResetData(playerid);
     Player_CreateHitmarkerTD(playerid);
+    return 1;
+}
+
+hook OnPlayerSpawn(playerid)
+{
+    if (Player_IsLoggedIn(playerid))
+    {
+        Player_ApplyWeaponSkills(playerid);
+        Player_SyncCash(playerid);
+    }
     return 1;
 }
 
@@ -449,44 +538,78 @@ YCMD:stats(playerid, params[], help)
 
     new targetName[MAX_PLAYER_NAME];
     new playtimeText[32];
+    new eloRank[20];
+    new clanText[64];
+    new clanRankName[16];
+
     new Float:kdRatio = (g_PlayerData[targetid][pDeaths] > 0)
         ? (float(g_PlayerData[targetid][pKills]) / float(g_PlayerData[targetid][pDeaths]))
         : float(g_PlayerData[targetid][pKills]);
+    new Float:hsRate = (g_PlayerData[targetid][pKills] > 0)
+        ? ((float(g_PlayerData[targetid][pHeadshots]) * 100.0) / float(g_PlayerData[targetid][pKills]))
+        : 0.0;
+    new totalDuels = g_PlayerData[targetid][pDuelWins] + g_PlayerData[targetid][pDuelLosses];
+    new Float:duelWinRate = (totalDuels > 0)
+        ? ((float(g_PlayerData[targetid][pDuelWins]) * 100.0) / float(totalDuels))
+        : 0.0;
 
     Util_GetName(targetid, targetName, sizeof(targetName));
     Util_FormatDuration(Player_GetTotalPlaytime(targetid), playtimeText, sizeof(playtimeText));
+    Player_GetEloRank(g_PlayerData[targetid][pElo], eloRank, sizeof(eloRank));
 
-    new body[640];
-    new reqXP = g_PlayerData[targetid][pLevel] * XP_PER_LEVEL_STEP;
+    if (g_PlayerData[targetid][pClanId] > 0)
+    {
+        Player_GetClanRankName(g_PlayerData[targetid][pClanRank], clanRankName, sizeof(clanRankName));
+        if (g_PlayerData[targetid][pClanTag][0] != EOS)
+        {
+            format(clanText, sizeof(clanText), "[%s] %s (%s)", g_PlayerData[targetid][pClanTag], g_PlayerData[targetid][pClanName], clanRankName);
+        }
+        else
+        {
+            format(clanText, sizeof(clanText), "Memuat... (%s)", clanRankName);
+        }
+    }
+    else
+    {
+        format(clanText, sizeof(clanText), "Tidak ada");
+    }
+
+    new body[1024];
+    new reqXP = Player_GetRequiredXP(g_PlayerData[targetid][pLevel]);
     format(
         body,
         sizeof(body),
         HEX_PRIMARY "Akun: " HEX_WHITE "%s (ID #%d)\n" \
+        HEX_PRIMARY "Clan: " HEX_WHITE "%s\n" \
         HEX_PRIMARY "Level: " HEX_WHITE "%d (XP: %d / %d)\n" \
-        HEX_PRIMARY "Elo Rating: " HEX_WARNING "%d\n" \
+        HEX_PRIMARY "Elo Rating: " HEX_WARNING "%d (%s)\n" \
         HEX_PRIMARY "Score: " HEX_WHITE "%d | " HEX_PRIMARY "Cash: " HEX_SUCCESS "$%d\n\n" \
         HEX_PRIMARY "Kills: " HEX_WHITE "%d | " HEX_PRIMARY "Deaths: " HEX_WHITE "%d | " HEX_PRIMARY "K/D: " HEX_WHITE "%.2f\n" \
-        HEX_PRIMARY "Headshots: " HEX_WHITE "%d\n" \
+        HEX_PRIMARY "Headshots: " HEX_WHITE "%d (%.1f%%)\n" \
         HEX_PRIMARY "Streak Saat Ini / Terbaik: " HEX_WHITE "%d / %d\n" \
-        HEX_PRIMARY "Duel (Menang / Kalah): " HEX_WHITE "%d / %d\n" \
+        HEX_PRIMARY "Duel (Menang / Kalah): " HEX_WHITE "%d / %d (%.1f%%)\n" \
         HEX_PRIMARY "Waktu Bermain: " HEX_WHITE "%s\n" \
         HEX_PRIMARY "Hitmarker: " HEX_WHITE "%s",
         targetName,
         g_PlayerData[targetid][pAccountId],
+        clanText,
         g_PlayerData[targetid][pLevel],
         g_PlayerData[targetid][pXP],
         reqXP,
         g_PlayerData[targetid][pElo],
+        eloRank,
         g_PlayerData[targetid][pScore],
         g_PlayerData[targetid][pCash],
         g_PlayerData[targetid][pKills],
         g_PlayerData[targetid][pDeaths],
         kdRatio,
         g_PlayerData[targetid][pHeadshots],
+        hsRate,
         g_PlayerData[targetid][pCurrentStreak],
         g_PlayerData[targetid][pBestStreak],
         g_PlayerData[targetid][pDuelWins],
         g_PlayerData[targetid][pDuelLosses],
+        duelWinRate,
         playtimeText,
         g_PlayerData[targetid][pHitmarkerEnabled] ? "Aktif" : "Nonaktif"
     );

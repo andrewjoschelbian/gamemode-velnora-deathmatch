@@ -13,6 +13,7 @@ static g_PlayerWarns[MAX_PLAYERS];
 static g_PingStrikes[MAX_PLAYERS];
 static g_SpectatingTarget[MAX_PLAYERS] = { INVALID_PLAYER_ID, ... };
 static g_BanSerial[MAX_PLAYERS];
+static g_LastPmSender[MAX_PLAYERS] = { INVALID_PLAYER_ID, ... };
 
 static Admin_ResetPlayer(playerid)
 {
@@ -20,6 +21,7 @@ static Admin_ResetPlayer(playerid)
     g_PingStrikes[playerid] = 0;
     g_SpectatingTarget[playerid] = INVALID_PLAYER_ID;
     g_BanSerial[playerid]++;
+    g_LastPmSender[playerid] = INVALID_PLAYER_ID;
     return 1;
 }
 
@@ -213,6 +215,10 @@ hook OnPlayerDisconnect(playerid, reason)
             TogglePlayerSpectating(i, false);
             Lobby_Enter(i);
             Util_SendInfo(i, "Target spectate keluar dari server; Anda dikembalikan ke Lobby.");
+        }
+        if (g_LastPmSender[i] == playerid)
+        {
+            g_LastPmSender[i] = INVALID_PLAYER_ID;
         }
     }
     Admin_ResetPlayer(playerid);
@@ -760,10 +766,56 @@ YCMD:pm(playerid, params[], help)
     Util_GetName(playerid, senderName, sizeof(senderName));
     Util_GetName(targetid, targetName, sizeof(targetName));
 
+    g_LastPmSender[targetid] = playerid;
+    g_LastPmSender[playerid] = targetid;
+
     format(outMsg, sizeof(outMsg), HEX_WARNING "[PM ke %s (%d)] " HEX_WHITE "%s", targetName, targetid, message);
     SendClientMessage(playerid, COLOR_WHITE, outMsg);
 
     format(outMsg, sizeof(outMsg), HEX_WARNING "[PM dari %s (%d)] " HEX_WHITE "%s", senderName, playerid, message);
+    SendClientMessage(targetid, COLOR_WHITE, outMsg);
+    return 1;
+}
+
+YCMD:r(playerid, params[], help)
+{
+    if (help)
+    {
+        Util_SendUsage(playerid, "/r <pesan> - Membalas pesan pribadi (PM) terakhir secara cepat.");
+        return 1;
+    }
+
+    if (g_PlayerData[playerid][pMuteUntil] > gettime())
+    {
+        Util_SendError(playerid, "Anda sedang di-mute.");
+        return 1;
+    }
+
+    if (isnull(params))
+    {
+        Util_SendUsage(playerid, "/r <pesan>");
+        return 1;
+    }
+
+    new targetid = g_LastPmSender[playerid];
+    if (targetid == INVALID_PLAYER_ID || !Player_IsLoggedIn(targetid) || targetid == playerid)
+    {
+        Util_SendError(playerid, "Belum ada pemain untuk dibalas atau pemain tersebut sudah offline.");
+        return 1;
+    }
+
+    new senderName[MAX_PLAYER_NAME];
+    new targetName[MAX_PLAYER_NAME];
+    new outMsg[144];
+    Util_GetName(playerid, senderName, sizeof(senderName));
+    Util_GetName(targetid, targetName, sizeof(targetName));
+
+    g_LastPmSender[targetid] = playerid;
+
+    format(outMsg, sizeof(outMsg), HEX_WARNING "[PM ke %s (%d)] " HEX_WHITE "%s", targetName, targetid, params);
+    SendClientMessage(playerid, COLOR_WHITE, outMsg);
+
+    format(outMsg, sizeof(outMsg), HEX_WARNING "[PM dari %s (%d)] " HEX_WHITE "%s", senderName, playerid, params);
     SendClientMessage(targetid, COLOR_WHITE, outMsg);
     return 1;
 }
@@ -841,7 +893,7 @@ static Admin_ShowHelpCategory(playerid, category)
                 "Command\tFungsi\n" \
                 "/arena [1-4]\tPilih atau langsung masuk ke Arena DM\n" \
                 "/loadout\tPilih paket senjata untuk arena custom\n" \
-                "/lobby\tKembali ke Lobby Safe Zone\n" \
+                "/lobby\tKembali ke Lobby Safe Zone (tekan Y di ikon hub)\n" \
                 "/skin <0-311>\tGanti skin karakter Anda"
             );
         }
@@ -867,7 +919,7 @@ static Admin_ShowHelpCategory(playerid, category)
                 body,
                 sizeof(body),
                 "Command\tFungsi\n" \
-                "/shop\tBeli & pasang kosmetik karakter\n" \
+                "/shop\tBeli & pasang kosmetik multi-slot karakter\n" \
                 "/top\tLihat Leaderboard Top 10 (Kills/Elo/Level/Duel)"
             );
         }
@@ -878,9 +930,10 @@ static Admin_ShowHelpCategory(playerid, category)
                 body,
                 sizeof(body),
                 "Command\tFungsi\n" \
-                "/stats [id/nama]\tLihat statistik lengkap, Level, XP & Elo\n" \
+                "/stats [id/nama]\tLihat statistik, Clan, Rank Elo, Level & XP\n" \
                 "/hitmarker\tAktifkan/nonaktifkan suara & indikator hit\n" \
                 "/pm <id/nama> <pesan>\tKirim pesan pribadi ke pemain\n" \
+                "/r <pesan>\tBalas pesan pribadi (PM) terakhir\n" \
                 "/report <id/nama> <alasan>\tLaporkan pelanggaran ke Admin\n" \
                 "/ping\tCek latency ping & versi server"
             );

@@ -50,8 +50,7 @@ static Account_FinishLogin(playerid, bool:isNewAccount)
     Player_SetSessionState(playerid, SESSION_STATE_LOBBY);
 
     SetPlayerScore(playerid, g_PlayerData[playerid][pScore]);
-    ResetPlayerMoney(playerid);
-    GivePlayerMoney(playerid, g_PlayerData[playerid][pCash]);
+    Player_SyncCash(playerid);
 
     TogglePlayerSpectating(playerid, false);
     SetSpawnInfo(

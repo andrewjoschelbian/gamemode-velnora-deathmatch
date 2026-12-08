@@ -48,8 +48,8 @@ Dari root workspace:
 ## 5. Menguji Koneksi MySQL
 
 1. Pastikan service MySQL/MariaDB XAMPP aktif (`127.0.0.1:3306`) dan database `velnora_dm` (`database/schema.sql`) sudah tersedia.
-2. Pastikan `DB_HOST`, `DB_USER`, `DB_PASS`, dan `DB_NAME` pada `modules/database/database.pwn` sudah sesuai.
-3. Compile ulang `gamemodes/velnora.pwn` menjadi `gamemodes/velnora.amx`.
+2. Pastikan `hostname`, `username`, `password`, `database`, dan `port` pada `scriptfiles/mysql.ini` (salin dari `scriptfiles/mysql.ini.example`) sudah sesuai.
+3. Compile ulang `gamemodes/velnora.pwn` menjadi `gamemodes/velnora.amx` bila ada perubahan script.
 4. Jalankan `samp-server.exe` dan periksa `server_log.txt`:
-   - **Berhasil:** muncul baris `[MySQL] Connected to 127.0.0.1/velnora_dm as <DB_USER>.`
+   - **Berhasil:** muncul baris `[MySQL] Connected to 127.0.0.1:3306/velnora_dm as <username>.`
    - **Gagal:** muncul baris `[MySQL] Connection failed (errno: ...)` — periksa detailnya di `logs/plugins/mysql.log`.

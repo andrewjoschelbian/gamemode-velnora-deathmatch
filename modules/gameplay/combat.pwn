@@ -270,7 +270,7 @@ hook OnPlayerDeath(playerid, killerid, reason)
             SetPlayerArmour(killerid, armour);
 
             g_PlayerData[killerid][pCash] += KILL_REWARD_CASH;
-            GivePlayerMoney(killerid, KILL_REWARD_CASH);
+            Player_SyncCash(killerid);
             Arena_GiveLoadoutWeapons(killerid);
 
             Combat_AnnounceStreak(killerid, g_PlayerData[killerid][pCurrentStreak]);
